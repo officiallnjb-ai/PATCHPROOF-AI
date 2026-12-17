@@ -32,11 +32,24 @@ def test_analyze_valid_input(client):
     assert response.json["patch"]["status"] == "NOT_GENERATED"
 
 
-def test_missing_bug_description(client):
+def test_code_only_analysis(client):
     response = client.post("/analyze", json={
         "code": "print('hello')"
     })
-    assert response.status_code == 400
+    assert response.status_code == 200
+    assert response.json["verification"]["status"] == "UNVERIFIED"
+    assert response.json["analysis"]["code_received"] is True
+
+
+def test_code_only_automatic_addition_patch(client):
+    response = client.post("/analyze", json={
+        "code": "def add(a, b):\n    return a - b\n"
+    })
+    assert response.status_code == 200
+    assert response.json["patch"]["status"] == "PROPOSED"
+    assert response.json["patch"]["has_changes"] is True
+    assert "return a + b" in response.json["patch"]["proposed_code"]
+    assert response.json["verification"]["status"] == "UNVERIFIED"
 
 
 def test_missing_code(client):
@@ -58,3 +71,12 @@ def test_invalid_json(client):
         content_type="application/json"
     )
     assert response.status_code == 400
+
+def test_save_code_only_investigation(client):
+    response = client.post("/issues", json={
+        "code": "def add(a, b):\\n    return a + b\\n"
+    })
+
+    assert response.status_code == 201
+    assert response.json["message"] == "Issue saved successfully."
+    assert response.json["issue"]

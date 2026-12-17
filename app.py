@@ -1,5 +1,5 @@
 import os
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from analyzer import analyze_code
 from patcher import create_patch
 from testgen import generate_regression_tests
@@ -22,6 +22,11 @@ def home():
     })
 
 
+@app.get("/dashboard")
+def dashboard():
+    return render_template("index.html")
+
+
 @app.get("/health")
 def health():
     return jsonify({"status": "healthy"})
@@ -35,18 +40,22 @@ def request_too_large(error):
     }), 413
 
 
+
 @app.post("/analyze")
 def analyze():
+    from analyzer import analyze_code
+    from patcher import propose_known_fix
+
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
         return jsonify({"error": "A valid JSON object is required."}), 400
 
-    bug = data.get("bug_description")
+    bug = data.get("bug_description", "")
     code = data.get("code")
 
-    if not isinstance(bug, str) or not bug.strip():
-        return jsonify({"error": "bug_description is required."}), 400
+    if not isinstance(bug, str):
+        return jsonify({"error": "bug_description must be text."}), 400
 
     if not isinstance(code, str) or not code.strip():
         return jsonify({"error": "code is required."}), 400
@@ -61,24 +70,39 @@ def analyze():
         return jsonify({"error": "Code exceeds 50000 characters."}), 400
 
     analysis_result = analyze_code(bug, code)
+    findings = analysis_result.get("findings", [])
+    patch = propose_known_fix(code, findings)
+
+    if patch is None:
+        patch = {
+            "status": "NOT_GENERATED",
+            "proposal": "No sufficiently certain automatic correction was identified.",
+            "verified": False,
+            "tests_executed": False
+        }
+        patch_message = "Further investigation is required."
+    else:
+        patch["automatic"] = True
+        patch_message = "A possible correction was proposed. Review it before use."
 
     return jsonify({
         "project": "PATCHPROOF AI",
         "analysis": {
-            "type": "preliminary",
-            "root_cause": "Potential causes identified by static rules. Human or AI review is still required.",
-            "bug_description": bug,
+            "type": "static_heuristic",
+            "root_cause": (
+                findings[0]["message"] if findings
+                else "No known issue pattern was detected."
+            ),
+            "bug_description": bug or None,
             "code_received": True,
             "code_length": len(code),
             "details": analysis_result
         },
-        "patch": {
-            "status": "NOT_GENERATED",
-            "proposal": "A patch requires further root-cause analysis."
-        },
+        "patch": patch,
+        "patch_message": patch_message,
         "regression_tests": [
-            "Create a test that reproduces the reported bug.",
-            "Create a test that checks the expected corrected behaviour.",
+            "Test the suspected faulty behaviour.",
+            "Test the expected corrected behaviour.",
             "Test relevant edge cases and invalid inputs."
         ],
         "verification": {
@@ -86,11 +110,9 @@ def analyze():
             "tests_executed": False,
             "exit_code": None,
             "output": None,
-            "reason": "No submitted code has been executed."
+            "reason": "The submitted code has not been executed by a trusted isolated runner."
         }
     }), 200
-
-
 
 @app.post("/patch")
 def propose_patch():
@@ -242,13 +264,13 @@ def create_issue_api():
     bug = data.get("bug_description")
     code = data.get("code")
 
-    if not isinstance(bug, str) or not bug.strip():
-        return jsonify({"error": "bug_description is required."}), 400
+    if not isinstance(bug, str):
+        bug = ""
 
     if not isinstance(code, str) or not code.strip():
         return jsonify({"error": "code is required."}), 400
 
-    bug = bug.strip()
+    bug = bug.strip() or "Code-only investigation (no bug description supplied)"
     code = code.strip()
 
     if len(bug) > 2000 or len(code) > 50000:

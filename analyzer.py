@@ -2,7 +2,10 @@ import ast
 import re
 
 
-def analyze_code(bug_description, code):
+def analyze_code(bug_description="", code=None):
+    if code is None:
+        code = bug_description
+        bug_description = ""
     findings = []
     bug = bug_description.lower()
 
@@ -85,7 +88,14 @@ def analyze_code(bug_description, code):
                     )
 
     # A narrow, explainable check for an addition bug.
-    if any(word in bug for word in ("addition", "add", "sum")):
+    if (
+        any(word in bug for word in ("addition", "add", "sum"))
+        or any(
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name.lower() in ("add", "addition", "sum")
+            for node in ast.walk(tree)
+        )
+    ):
         for node in ast.walk(tree):
             if isinstance(node, ast.FunctionDef):
                 if node.name.lower() in ("add", "addition", "sum"):

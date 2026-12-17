@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101317">
+    <meta name="description" content="PATCHPROOF AI — Don't just generate code. Prove it works.">
+    <title>PATCHPROOF AI | ZIK Technologies</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="/dashboard">
+                <div class="brand-mark">Z</div>
+                <div class="brand-copy">
+                    <strong>ZIK <span>TECHNOLOGIES</span></strong>
+                    <small>BUILD WHAT'S NEXT.</small>
+                </div>
+            </a>
+
+            <div class="product-label">PRODUCT</div>
+            <div class="product-name">
+                <div class="product-icon">P</div>
+                <div>
+                    <strong>PATCHPROOF AI</strong>
+                    <small>Code verification platform</small>
+                </div>
+            </div>
+
+            <div class="nav-label">WORKSPACE</div>
+            <nav class="navigation">
+                <a class="nav-link active" href="#overview" data-section="overview">
+                    <span class="nav-symbol">◫</span> Overview
+                </a>
+                <a class="nav-link" href="#analyze" data-section="analyze">
+                    <span class="nav-symbol">⌕</span> New analysis
+                </a>
+                <a class="nav-link" href="#patch" data-section="patch">
+                    <span class="nav-symbol">⌘</span> Patch proposal
+                </a>
+                <a class="nav-link" href="#issues" data-section="issues">
+                    <span class="nav-symbol">▤</span> Issue history
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="system-indicator"><span></span> Local system</div>
+                <small>Intelligence. Engineering. Innovation.</small>
+                <small class="version">PATCHPROOF AI v0.1.0</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+
+                <a class="header-brand" href="/dashboard" aria-label="ZIK Technologies">
+                    <div class="header-brand-mark">Z</div>
+                    <div class="header-brand-copy">
+                        <strong>ZIK <span>TECHNOLOGIES</span></strong>
+                        <small>BUILD WHAT'S NEXT.</small>
+                    </div>
+                </a>
+
+                <div class="breadcrumb">PATCHPROOF AI</div>
+
+                <div class="topbar-right">
+                    <span class="environment"><i></i> LOCAL ENVIRONMENT</span>
+                </div>
+            </header>
+
+            <section class="page-section" id="overview">
+                <div class="welcome-row">
+                    <div>
+                        <div class="eyebrow">ENGINEERING INTELLIGENCE</div>
+                        <h1>Verification <span>workspace.</span></h1>
+                        <p class="subheading">Find the fault. Propose the fix. Verify the evidence.</p>
+                    </div>
+                    <a class="primary-button" href="#analyze">＋ New analysis</a>
+                </div>
+
+                <div class="notice-bar">
+                    <span class="notice-icon">i</span>
+                    <p><strong>Verification integrity:</strong> A proposed patch is not a proven fix. PASS is only awarded when valid execution evidence is verified.</p>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Workspace overview</h2>
+                        <p>Live figures from your saved issue records.</p>
+                    </div>
+                    <button class="text-button" id="refreshButton">↻ Refresh data</button>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Total issues</span><span class="stat-icon">▤</span></div>
+                        <strong id="totalIssues">—</strong>
+                        <small>Saved issue records</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Verified fixes</span><span class="stat-icon success">✓</span></div>
+                        <strong id="passedIssues">—</strong>
+                        <small>Verified PASS results</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Failed verification</span><span class="stat-icon danger">!</span></div>
+                        <strong id="failedIssues">—</strong>
+                        <small>Verified FAIL results</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Unverified</span><span class="stat-icon warning">◷</span></div>
+                        <strong id="unverifiedIssues">—</strong>
+                        <small>Awaiting valid evidence</small>
+                    </article>
+                </div>
+
+                <div class="content-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Recent issues</h2>
+                            <p>Your latest saved investigations.</p>
+                        </div>
+                        <a href="#issues" class="subtle-link">View issue history →</a>
+                    </div>
+                    <div id="recentIssues" class="issue-list">
+                        <div class="empty-state">Loading issue records...</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page-section" id="issueDetail" hidden>
+                <div class="section-heading page-title-row">
+                    <div>
+                        <div class="eyebrow">INVESTIGATION RECORD</div>
+                        <h1>Issue details</h1>
+                        <p>Review the investigation, proposed changes and verification history.</p>
+                    </div>
+                    <button type="button" class="secondary-button" id="backToIssues">← Back to issues</button>
+                </div>
+
+                <div id="issueDetailContent" class="content-panel">
+                    <div class="empty-state">Select an investigation to view its details.</div>
+                </div>
+            </section>
+
+            <section class="page-section" id="analyze">
+                <div class="section-heading page-title-row">
+                    <div>
+                        <div class="eyebrow">DIAGNOSTICS</div>
+                        <h1>New bug analysis</h1>
+                        <p>Describe the problem and provide the relevant source code.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel form-panel">
+                    <form id="analysisForm">
+                        <div class="label-row">
+                            <label for="sourceCode">Paste your source code</label>
+                            <span>Maximum 50,000 characters</span>
+                        </div>
+                        <textarea id="sourceCode" class="code-input" maxlength="50000" required spellcheck="false" placeholder="Paste your code here. You do not need to know what is wrong."></textarea>
+
+                        <details class="advanced-context">
+                            <summary>Optional: add context about the problem</summary>
+                            <label for="bugDescription">What did you notice?</label>
+                            <textarea id="bugDescription" maxlength="2000" placeholder="Describe unexpected behaviour or an error, if you know it..."></textarea>
+                        </details>
+
+                        <div class="form-footer">
+                            <span class="form-hint">PATCHPROOF AI investigates your code. Findings are preliminary until verified.</span>
+                            <button type="submit" class="primary-button" id="analyzeButton">Investigate my code →</button>
+                        </div>
+                    </form>
+                    <div id="analysisMessage" class="result-area" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <section class="page-section" id="patch">
+                <div class="section-heading page-title-row">
+                    <div>
+                        <div class="eyebrow">CODE REFINEMENT</div>
+                        <h1>Patch proposal</h1>
+                        <p>Compare your original code with a proposed correction.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel form-panel">
+                    <form id="patchForm">
+                        <label for="originalPatchCode">Original source code</label>
+                        <textarea id="originalPatchCode" class="code-input"
+                            maxlength="50000" required spellcheck="false"
+                            placeholder="Paste the original source code..."></textarea>
+
+                        <label for="proposedCode">Proposed replacement code</label>
+                        <textarea id="proposedCode" class="code-input"
+                            maxlength="50000" required spellcheck="false"
+                            placeholder="Paste the proposed corrected code..."></textarea>
+
+                        <label for="patchExplanation">Explanation of the proposed fix</label>
+                        <textarea id="patchExplanation" maxlength="2000"
+                            required placeholder="Explain what changed and why..."></textarea>
+
+                        <div class="form-footer">
+                            <span class="form-hint">A proposed patch is not a verified fix.</span>
+                            <button type="submit" class="primary-button" id="patchButton">
+                                Generate patch diff →
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="patchMessage" class="result-area" aria-live="polite"></div>
+                    <div id="patchResult" class="result-area" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <section class="page-section" id="issues">
+                <div class="section-heading page-title-row">
+                    <div>
+                        <div class="eyebrow">RECORDS</div>
+                        <h1>Issue history</h1>
+                        <p>Review saved investigations and their verification states.</p>
+                    </div>
+                </div>
+                <div class="content-panel">
+                    <div id="allIssues" class="issue-list">
+                        <div class="empty-state">Loading issue records...</div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="footer">
+                <span>© ZIK Technologies</span>
+                <span>PATCHPROOF AI — Don't just generate code. Prove it works.</span>
+            </footer>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</body>
+</html>
